@@ -1,0 +1,52 @@
+name: Publish Alice Garden
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+  push:
+    branches: [main]
+    paths: ['index.html', 'garden.jpg', 'views.js', '*.m3u8', 'hls.light.min.js']
+permissions:
+  contents: read
+concurrency:
+  group: alice-garden-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Assemble and verify both films
+        run: |
+          set -euo pipefail
+          mkdir site
+          cp index.html garden.jpg views.js hls.light.min.js HLS-LICENSE.txt zh.m3u8 en.m3u8 site/
+          for n in {01..12}; do
+            file="film-$n.zip"
+            curl --fail --silent --show-error --location --retry 4 --output "$file" "https://github.com/ringhyacinth/alice-garden-360/releases/download/media-v1/$file"
+          done
+          sha256sum --check hashes.txt
+          for file in film-*.zip; do
+            unzip -q "$file" -d site
+          done
+          cd site
+          test -s zh.mp4 && test -s en.mp4
+          test "$(ls zh*.m4s | wc -l)" = 157
+          test "$(ls en*.m4s | wc -l)" = 163
+          grep -hE '^(zh|en)[0-9]+[.]m4s' *.m3u8 | tr -d '\r' | while read -r segment; do test -s "$segment"; done
+          du -sh .
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v4
