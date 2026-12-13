@@ -1,11 +1,9 @@
 name: Publish Alice Garden
 on:
   workflow_dispatch:
-  release:
-    types: [published]
   push:
     branches: [main]
-    paths: ['index.html', 'garden.jpg', 'views.js', '*.m3u8', 'hls.light.min.js']
+    paths: ['index.html', 'garden.jpg', 'views.js', '*.m3u8', 'hls.light.min.js', 'hashes.txt', '.github/workflows/pages.yml']
 permissions:
   contents: read
 concurrency:
