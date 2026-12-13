@@ -27,6 +27,8 @@ jobs:
           for file in film-*.zip; do
             unzip -q "$file" -d site
           done
+          curl --fail --silent --show-error --location --retry 4 --output site/editor-v2.mp4 "https://github.com/ringhyacinth/alice-garden-360/releases/download/media-v1/editor-v2.mp4"
+          echo "89fa028a8e3dbefb45ec634833cbe2b7f1d8d83207715d487f5d9aa219980d6c  site/editor-v2.mp4" | sha256sum --check -
           cd site
           test -s zh.mp4 && test -s en.mp4
           test "$(ls zh*.m4s | wc -l)" = 157
